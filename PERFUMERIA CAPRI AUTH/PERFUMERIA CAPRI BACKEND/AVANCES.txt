@@ -1,0 +1,69 @@
+Anexo: Proyecciones de mejora y evolución del microservicio de Autenticación
+1. Introducción
+
+El microservicio de autenticación del sistema Perfumería Capri actualmente cumple con las funcionalidades esenciales de gestión de usuarios: registro, consulta, actualización, eliminación y validación de credenciales.
+Su diseño basado en Clean Architecture permite la fácil extensión, manteniendo la independencia entre las capas de dominio, aplicación e infraestructura.
+
+En esta sección se presentan las mejoras técnicas y funcionales planificadas para futuras versiones del sistema, orientadas a fortalecer la seguridad, la escalabilidad y la mantenibilidad del módulo.
+
+2. Mejoras técnicas inmediatas
+2.1. Validaciones con Bean Validation
+
+Se propone incorporar validaciones mediante anotaciones de Jakarta Validation (@NotBlank, @Email, @Size, entre otras) directamente en los modelos de datos (UsuarioData).
+Esto permitirá garantizar la integridad de la información antes de ejecutar los casos de uso, reduciendo errores de entrada y estandarizando la retroalimentación hacia el cliente.
+
+Además, se recomienda integrar la validación con el GlobalExceptionHandler para capturar automáticamente las excepciones MethodArgumentNotValidException y retornar respuestas consistentes con el formato ResponseDTO.
+
+2.2. Paginación y ordenamiento dinámico
+
+La actual implementación de paginación puede ampliarse para incluir parámetros de ordenamiento dinámico (sortBy, direction).
+Esto mejorará la eficiencia en consultas a gran escala y facilitará la integración con futuras interfaces de usuario.
+
+2.3. Soft Delete
+
+En lugar de eliminar físicamente los registros de usuario, se recomienda implementar un campo lógico activo (boolean) que permita realizar eliminaciones suaves (soft delete).
+Esta práctica preserva la trazabilidad de datos históricos y permite una eventual restauración de usuarios inactivos.
+
+2.4. Validación de contraseñas
+
+Aunque el microservicio ya encripta las contraseñas mediante el EncrypterGateway, se plantea agregar reglas de complejidad mínima (longitud, combinación de caracteres, etc.) antes del cifrado.
+Esto refuerza la seguridad sin afectar la estructura actual del dominio.
+
+3. Extensiones funcionales
+3.1. Registro de auditoría
+
+Se sugiere implementar un componente de auditoría que registre los accesos al sistema (fechas, IP, resultados de autenticación, etc.).
+Este registro permitirá realizar análisis de actividad, detección de intentos fallidos y cumplimiento de políticas de seguridad.
+
+3.2. Comunicación entre microservicios
+
+A futuro, el microservicio de autenticación podría integrarse con los módulos de Catálogo, Carrito y Pedidos mediante mensajería asíncrona (RabbitMQ, Kafka u otro broker).
+Cada evento de registro o eliminación de usuario podrá ser publicado para mantener la coherencia de datos entre servicios.
+
+3.3. Documentación de API con OpenAPI / Swagger
+
+Para mejorar la mantenibilidad y la comunicación entre equipos, se recomienda incorporar la dependencia springdoc-openapi que permite la exposición automática de la especificación OpenAPI.
+Esto facilitará las pruebas de endpoints, la generación de documentación y la validación de contratos de servicio.
+
+4. Mejora en la calidad del software
+4.1. Pruebas unitarias
+
+La arquitectura actual permite introducir pruebas unitarias sobre los casos de uso (UsuarioUseCase) mediante Mockito, aislando dependencias como UsuarioGateway y EncrypterGateway.
+Esto garantizará la estabilidad del microservicio ante futuras modificaciones y permitirá un proceso de integración continua más confiable.
+
+4.2. Mecanismo de roles y control de acceso
+
+Aunque el sistema actualmente gestiona dos roles básicos (USER y ADMIN), se proyecta la incorporación de un middleware o filtro de seguridad que restrinja rutas específicas según el rol.
+Por ejemplo, permitir la administración de usuarios solo a perfiles con rol ADMIN.
+
+4.3. Implementación de autenticación completa (JWT o Session)
+
+En una fase posterior, se prevé incorporar un sistema de autenticación basada en tokens (JWT) para asegurar la comunicación entre microservicios y el frontend.
+Esta mejora permitirá sesiones seguras, expiración de tokens y autorización granular.
+
+5. Conclusión
+
+El microservicio de autenticación de Perfumería Capri constituye una base sólida, modular y extensible.
+Las proyecciones presentadas no buscan alterar su diseño actual, sino fortalecerlo mediante prácticas modernas de ingeniería de software: validación declarativa, auditoría, pruebas automatizadas, control de acceso y comunicación distribuida.
+
+Estas mejoras garantizan que el sistema mantenga su escalabilidad y confiabilidad a medida que evolucione hacia un ecosistema completo de comercio electrónico distribuido.
